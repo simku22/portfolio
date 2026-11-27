@@ -1,0 +1,19 @@
+---
+// The control that opens a row's details: an atomic-age starburst, which lies down to a single flat ray when open.
+// It is the <summary> of a <details>, so it works without script. `label` is what a screen reader hears.
+interface Props {
+    label: string;
+}
+const { label } = Astro.props;
+---
+
+<summary>
+    <span class="sr">{label}</span>
+    <svg class="tick" viewBox="-10 -10 20 20" aria-hidden="true">
+        <path
+            class="burst"
+            d="M0,-10 L0.65,-1.57 L3.25,-3.25 L1.57,-0.65 L7.2,0 L1.57,0.65 L3.25,3.25 L0.65,1.57 L0,10 L-0.65,1.57 L-3.25,3.25 L-1.57,0.65 L-7.2,0 L-1.57,-0.65 L-3.25,-3.25 L-0.65,-1.57 Z"
+        ></path>
+        <path class="flat" d="M-7.2,0 L0,-1.3 L7.2,0 L0,1.3 Z"></path>
+    </svg>
+</summary>

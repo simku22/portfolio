@@ -1,395 +1,273 @@
 ---
-import Layout from '../layouts/Layout.astro';
-// import Date from '../components/date.astro';
-import Signature from '../components/signature.astro';
-import ExperienceSection from '../components/ExperienceSection.astro';
-import WritingSection from '../components/WritingSection.astro';
-import DarkModeToggle from '../components/DarkModeToggle.astro';
-import { Image } from 'astro:assets';
-import githubIcon from '../assets/github.svg';
-import linkedinIcon from '../assets/linkedin.svg';
-import '../../global.css';
+// Home: a drawing sheet with a live study model of the 1962 Seattle World's Fair grounds, then a CV set like a paper.
+import Sheet from '../layouts/Sheet.astro';
+import Starburst from '../components/Starburst.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import '../styles/sheet.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) =>
+        b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const day = (d: Date) =>
+    d.toLocaleDateString('en-us', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+    });
 ---
 
-<Layout>
-    <!-- Layer 1: Body content with progressive padding -->
-    <div class="min-h-screen px-[6%] md:px-[10%]">
-        <!-- Layer 2: Flex on mobile (stacked with gap), Grid on xl (side-by-side) -->
-        <div class="flex flex-col min-h-screen justify-center gap-2 py-12 mx-auto max-w-[44rem]">
-            <!-- Layer 3: Signature -->
-            <div class="flex items-center justify-center">
-                <div transition:name="signature" class="w-full max-w-[300px]">
-                    <Signature />
-                </div>
+<Sheet>
+    <header class="sheet" id="sheet">
+        <canvas
+            aria-label="A turning study model of the 1962 Seattle World's Fair grounds: the Space Needle, the Coliseum, the Science Pavilion and the monorail arriving at its terminal. Drag to turn it. Click the tower to watch it built again, any building to rebuild it, or anywhere else to send the next train."
+            role="img"></canvas>
+
+        <!-- Shown instead of the model where WebGL is not available -->
+        <svg class="fallback" viewBox="36 10 228 744" hidden aria-hidden="true">
+            <path
+                d="M80 750C107 600 131 420 136 302 137 240 116 190 90 166H108C131 196 145 246 144 302 141 420 123 600 98 750ZM220 750C193 600 169 420 164 302 163 240 184 190 210 166H192C169 196 155 246 156 302 159 420 177 600 202 750ZM144 750 147 302 145 166H155L153 302 156 750ZM92 170H208L236 152H64ZM46 148H254M72 139H228L218 126H82ZM78 126H222Q184 108 164 100H136Q116 108 78 126ZM141 82H159V100H141ZM146.500 78 150 24 153.500 78Z"
+            ></path>
+        </svg>
+
+        <ul class="index">
+            <li><a href="#publications">Publications</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#writing">Writing</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="masthead">
+            <h1>Simon Kurgan</h1>
+            <p class="abstract">Research Engineering @ Mercor</p>
+        </div>
+
+        <!-- The one label on the sheet: it opens a timeline of the fair -->
+        <a class="about" href={`${base}/seattle-1962/`} data-astro-reload>Seattle, 1962</a>
+    </header>
+
+    <main class="paper">
+        <section id="publications" aria-labelledby="h-pub">
+            <h2 id="h-pub">Publications</h2>
+            <div class="rows">
+                <article class="row">
+                    <span class="when">arXiv, June 2026</span>
+                    <div>
+                        <h3>TheoremGraph: Bridging Formal and Informal Mathematics</h3>
+                        <p class="where">
+                            First author of nine (advisors J. Alper, G. Inchiostro, V. Ilin). Under
+                            review, ICLR 2027.
+                        </p>
+                        <div class="refs">
+                            <a href="https://arxiv.org/abs/2606.25363">arXiv:2606.25363</a>
+                            <a href="https://theoremsearch.com">theoremsearch.com</a>
+                            <a href="https://www.youtube.com/watch?v=H2z3VRRd4aQ">video overview</a>
+                        </div>
+                        <details>
+                            <Starburst label="Results" />
+                            <ul>
+                                <li>
+                                    Bridged the two graphs by embedding generated natural-language
+                                    slogans into a shared semantic space. An LLM judge affirms
+                                    47,952 informal–formal matches, with an 87% acceptance rate at
+                                    cosine similarity ≥ 0.9.
+                                </li>
+                                <li>
+                                    The same representation improves downstream tasks: retrieval
+                                    raises correct autoformalizations from 5 to 8 of 24 held-out
+                                    Mathlib theorems, and reaches 0.883 Recall@10 / 0.739 nDCG@10 on
+                                    MathlibQR, +10.3pp / +11.6pp over LeanSearch v2's reranked
+                                    system.
+                                </li>
+                                <li>
+                                    Released the dataset, extractors, HTTP API, and MCP interface as
+                                    infrastructure for mathematical search, attribution, and agentic
+                                    formalization.
+                                </li>
+                            </ul>
+                        </details>
+                    </div>
+                </article>
             </div>
+        </section>
 
-            <!-- Layer 4: Content -->
-            <div class="flex items-center justify-center">
-                <div class="text-lg text-gray-700 leading-relaxed w-full">
-                    <p class="mb-4">
-                        Hi! I'm Simon. I'm a member of technical staff at Mercor in San Francisco,
-                        working on synthetic data.
-                    </p>
-                    <p class="mb-4">
-                        Before that I did research at the UW Math AI Lab, where I was first author
-                        on TheoremGraph, and spent two and a half years as a software engineer at
-                        Amazon. I graduated from the University of Washington in 2026 with degrees
-                        in Mathematics and Informatics. This site has my writing, my work, and blank
-                        space for the future.
-                    </p>
-
-                    <!-- Expandable Experience & Projects Section -->
-                    <div class="mt-6 mb-4">
-                        <ExperienceSection />
+        <section id="experience" aria-labelledby="h-exp">
+            <h2 id="h-exp">Experience</h2>
+            <div class="rows">
+                <article class="row">
+                    <span class="when">Jul 2026 – present</span>
+                    <div>
+                        <h3>Mercor</h3>
+                        <p class="where">Member of Technical Staff, San Francisco</p>
                     </div>
-
-                    <!-- Expandable Writing Section -->
-                    <div class="mt-2 mb-6">
-                        <WritingSection />
+                </article>
+                <article class="row">
+                    <span class="when">Feb 2026 – present</span>
+                    <div>
+                        <h3>UW Math AI Lab</h3>
+                        <p class="where">Research Assistant (PI: Vasily Ilin), Seattle</p>
+                        <p>
+                            TheoremGraph, explained in the style of 3Blue1Brown: I wrote, animated,
+                            and narrated this overview of the paper. 6K+ views on
+                            <a href="https://www.youtube.com/watch?v=H2z3VRRd4aQ">YouTube</a>.
+                        </p>
+                        <details>
+                            <Starburst label="Details" />
+                            <ul>
+                                <li>
+                                    Extracted the released formal graph of 388K declarations and
+                                    11.3M typed edges by running LeanGraph, the lab's Lean 4
+                                    elaborator-level extractor, over Mathlib and 24 community
+                                    projects as Slurm array jobs on UW's HYAK cluster.
+                                </li>
+                                <li>
+                                    Led the cross-corpus statement matching: embedded 11.7M arXiv
+                                    statements and all Lean declarations into one semantic space
+                                    (Qwen3 embeddings, pgvector/HNSW), linking restatements across
+                                    papers and recovering known informal–formal pairs at 43% top-1
+                                    over the full open corpus.
+                                </li>
+                                <li>
+                                    Beat LeanSearch v2's retriever by +10.3pp Recall@10 on
+                                    MathlibQR, and showed retrieval raises Claude's
+                                    autoformalization accuracy from 5/24 to 8/24 unseen Mathlib
+                                    theorems with 4× fewer tool calls.
+                                </li>
+                            </ul>
+                        </details>
                     </div>
+                </article>
+                <article class="row">
+                    <span class="when">Nov 2023 – Jun 2026</span>
+                    <div>
+                        <h3>Amazon</h3>
+                        <p class="where">Software Engineer Co-op, Seattle</p>
+                        <details>
+                            <Starburst label="Details" />
+                            <ul>
+                                <li>
+                                    Migrated a Lambda file-processing service to Fargate for a
+                                    petabyte-scale migration of billions of files (Java 21 virtual
+                                    threads); stream-buffered multipart I/O raised the per-file
+                                    limit from a few GB to 2 TiB.
+                                </li>
+                                <li>
+                                    Replaced 5 manually-scaled CloudSearch domains with serverless
+                                    OpenSearch via a DynamoDB Streams pipeline, cutting total
+                                    storage by 66% through document consolidation with upserts.
+                                </li>
+                                <li>
+                                    Built a workflow observability dashboard for global book
+                                    publishing with React and Lambda, providing real-time failure
+                                    diagnostics that eliminated cross-system investigation for 25%
+                                    of on-call tickets.
+                                </li>
+                                <li>
+                                    Embedded debugging tools into a legacy JSP dashboard,
+                                    consolidating cross-region checks into a single interface that
+                                    eliminated 40+ seconds of navigation per incident.
+                                </li>
+                            </ul>
+                        </details>
+                    </div>
+                </article>
+            </div>
+        </section>
 
-                    <hr class="my-6 border-t border-gray-300 dock-divider" />
-
-                    <!-- In-flow placeholder. Hidden when the dock is at rest;
-                         when the dock floats (position: fixed), this reserves the
-                         space at the natural position so we can measure whether
-                         the dock would otherwise be pushed off-screen. -->
-                    <div id="dock-placeholder" class="dock-placeholder" aria-hidden="true"></div>
-
-                    <!-- Socials dock: static at bottom of content when collapsed,
-                         lifts off to fixed-bottom of viewport once the natural
-                         dock position falls below the viewport -->
-                    <div id="socials-dock" class="socials-dock">
-                        <div class="dock-inner">
-                            <a
-                                href="https://github.com/simku22"
-                                target="_blank"
-                                aria-label="GitHub"
-                                class="block hover:opacity-75 transition-opacity"
-                            >
-                                <Image src={githubIcon} alt="GitHub" class="w-6 h-6 dark-icon" />
-                            </a>
-                            <a
-                                href="https://linkedin.com/in/simon-kurgan"
-                                target="_blank"
-                                aria-label="LinkedIn"
-                                class="block hover:opacity-75 transition-opacity"
-                            >
-                                <Image
-                                    src={linkedinIcon}
-                                    alt="LinkedIn"
-                                    class="w-6 h-6 dark-icon"
-                                />
-                            </a>
-                            <div class="email-pill">
-                                <p class="text-xs font-mono text-gray-800">
-                                    simonkurgan22 [at] gmail [dot] com
-                                </p>
-                            </div>
-                            <DarkModeToggle />
+        <section id="projects" aria-labelledby="h-proj">
+            <h2 id="h-proj">Projects</h2>
+            <div class="rows">
+                <article class="row">
+                    <span class="when">August 2026</span>
+                    <div>
+                        <h3>The Growing Map of Open Problems</h3>
+                        <p>
+                            Applied the TheoremGraph pipeline to 15,458 open problems
+                            (UnsolvedMath), surfacing 77 already stated in Lean (RH, Goldbach, PFR,
+                            ...) and a "formalization frontier" of unformalized targets.
+                        </p>
+                        <div class="refs">
+                            <a href="https://open-problems-map.pages.dev">explore the map</a>
                         </div>
                     </div>
-                </div>
+                </article>
+                <article class="row">
+                    <span class="when">June 2026</span>
+                    <div>
+                        <h3>Mesocosm</h3>
+                        <p>
+                            A platform for creating controlled environments where LLM agents compete
+                            on tasks: a sandbox, an API, and a worker form a closed loop that lets
+                            anyone scaffold and evaluate a benchmark in minutes.
+                        </p>
+                        <div class="refs">
+                            <a href="https://mesocosm.swecc.org">mesocosm.swecc.org</a>
+                        </div>
+                    </div>
+                </article>
             </div>
+        </section>
+
+        <section id="writing" aria-labelledby="h-writing">
+            <h2 id="h-writing">Writing</h2>
+            <div class="rows">
+                {
+                    posts.map((post) => (
+                        <article class="row">
+                            <time class="when" datetime={post.data.pubDate.toISOString()}>
+                                {day(post.data.pubDate)}
+                            </time>
+                            <div>
+                                <h3>
+                                    <a href={`${base}/posts/${post.slug}/`}>{post.data.title}</a>
+                                </h3>
+                                <p>{post.data.description}</p>
+                                {post.data.tags && (
+                                    <div class="refs">
+                                        {post.data.tags.map((tag) => (
+                                            <span>#{tag}</span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </article>
+                    ))
+                }
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot" id="contact">
+        <div class="foot-inner">
+            <span class="mail">simonkurgan22 [at] gmail [dot] com</span>
+            <a href="https://github.com/simku22">GitHub</a>
+            <a href="https://linkedin.com/in/simon-kurgan">LinkedIn</a>
         </div>
-    </div>
+    </footer>
+</Sheet>
 
-    <script is:inline>
-        (function () {
-            const BUFFER_PX = 4;
+<script>
+    // The model is drawn by src/scripts/fair-scene.js. Pages here are swapped in place by Astro's router,
+    // so the model is started whenever the sheet arrives and stopped just before it leaves.
+    // The Needle's construction plays on the first arrival; coming back from another page, it is already standing.
+    import { mount } from '../scripts/fair-scene.js';
 
-            function shouldLift() {
-                const dock = document.getElementById('socials-dock');
-                const placeholder = document.getElementById('dock-placeholder');
-                if (!dock) return false;
-                const lifted = document.body.classList.contains('dock-lifted');
-                // When lifted, the dock is out of flow — measure the placeholder
-                // (which reserves the natural slot) instead.
-                const ref = lifted && placeholder ? placeholder : dock;
-                const rect = ref.getBoundingClientRect();
-                return rect.bottom > window.innerHeight - BUFFER_PX;
-            }
-
-            function liftDock() {
-                const dock = document.getElementById('socials-dock');
-                const placeholder = document.getElementById('dock-placeholder');
-                if (!dock) return;
-                if (document.body.classList.contains('dock-lifted')) return;
-                if (dock.classList.contains('dock-departing')) return;
-
-                // Snapshot the in-flow height into the placeholder so the
-                // layout doesn't shift when the dock leaves the flow.
-                if (placeholder) {
-                    placeholder.style.height = dock.offsetHeight + 'px';
-                }
-
-                // Mirror the close pattern: fade out at the natural slot, swap
-                // classes while the dock is invisible, fade in at the floating
-                // position. No teleport jump.
-                dock.classList.remove('dock-settling', 'dock-arriving');
-                dock.classList.add('dock-departing');
-
-                setTimeout(() => {
-                    dock.classList.remove('dock-departing');
-                    // If the user closed mid-depart and the dock no longer
-                    // needs to lift, fade it back in at the natural slot.
-                    if (shouldLift()) {
-                        document.body.classList.add('dock-lifted');
-                        // dock-rise runs from `body.dock-lifted .socials-dock`
-                    } else {
-                        void dock.offsetWidth;
-                        dock.classList.add('dock-arriving');
-                        const finishArrive = () => {
-                            dock.classList.remove('dock-arriving');
-                        };
-                        dock.addEventListener('animationend', finishArrive, {
-                            once: true,
-                        });
-                        setTimeout(finishArrive, 500);
-                    }
-                }, 180);
-            }
-
-            function settleDock() {
-                const dock = document.getElementById('socials-dock');
-                if (!dock) return;
-                if (!document.body.classList.contains('dock-lifted')) return;
-
-                // 1) Fade the floating dock out, holding invisible while the
-                //    Experience section finishes collapsing.
-                // 2) Drop dock-lifted (fixed → static) while the dock is fully
-                //    transparent.
-                // 3) Play dock-arriving to roll it back in at its natural slot.
-                dock.classList.remove('dock-arriving');
-                dock.classList.add('dock-settling');
-
-                const finishSettle = () => {
-                    dock.classList.remove('dock-settling');
-                    document.body.classList.remove('dock-lifted');
-                    // Force reflow so the next animation runs
-                    void dock.offsetWidth;
-                    dock.classList.add('dock-arriving');
-                    const finishArrive = () => {
-                        dock.classList.remove('dock-arriving');
-                    };
-                    dock.addEventListener('animationend', finishArrive, {
-                        once: true,
-                    });
-                    setTimeout(finishArrive, 500);
-                };
-
-                // ~270ms: dock-fall (180ms) + brief hold so the layout swap
-                // happens while the dock is fully transparent. Anything much
-                // longer feels sluggish.
-                setTimeout(finishSettle, 270);
-            }
-
-            function syncDock() {
-                if (shouldLift()) liftDock();
-                else settleDock();
-            }
-
-            // Toggle clicks change content height. Re-check immediately (to
-            // catch growing past the fold) and again after the section's own
-            // ~0.35s grid transition completes.
-            document.addEventListener('click', function (ev) {
-                const t = ev.target;
-                if (t && t.closest && t.closest('#writing-toggle, #experience-toggle')) {
-                    setTimeout(syncDock, 50);
-                    setTimeout(syncDock, 400);
-                }
-            });
-
-            window.addEventListener('resize', syncDock);
-            document.addEventListener('astro:page-load', syncDock);
-            syncDock();
-        })();
-    </script>
-
-    <style>
-        /* Dark mode - invert icons to white */
-        :global(.dark) .dark-icon {
-            filter: invert(1) brightness(2);
-            transition: filter 0.3s ease;
-        }
-
-        .dark-icon {
-            transition: filter 0.3s ease;
-        }
-
-        /* ── Socials dock ── */
-        .socials-dock {
-            /* No transition here on purpose — class-add/remove for `dock-lifted`
-               toggles position:fixed ↔ static, which can't be interpolated. We
-               drive enter/exit via discrete keyframe animations instead. */
-        }
-
-        /* Hidden in-flow placeholder. Only takes up space (reserved by JS) when
-           the dock is floating; otherwise contributes nothing to the layout. */
-        .dock-placeholder {
-            display: none;
-        }
-
-        :global(body.dock-lifted) .dock-placeholder {
-            display: block;
-            visibility: hidden;
-        }
-
-        :global(body.dock-lifted) .dock-divider {
-            /* Keep the divider visible — only the dock leaves flow */
-        }
-
-        .dock-inner {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .email-pill {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid #e5e7eb;
-            border-radius: 2px;
-            padding: 0.75rem;
-            transition: border-color 0.2s ease;
-            width: fit-content;
-        }
-
-        .email-pill:hover {
-            border-color: #9ca3af;
-        }
-
-        /* ── Liftoff: detach to floating dock at the bottom of the viewport ── */
-        :global(body.dock-lifted) .socials-dock {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 1rem;
-            margin-inline: auto;
-            width: max-content;
-            max-width: calc(100vw - 1.5rem);
-            z-index: 50;
-            padding: 0.5rem 0.75rem;
-            background: rgba(255, 255, 255, 0.82);
-            backdrop-filter: blur(14px) saturate(180%);
-            -webkit-backdrop-filter: blur(14px) saturate(180%);
-            border: 1px solid rgba(229, 231, 235, 0.9);
-            border-radius: 2px;
-            box-shadow:
-                0 1px 2px rgba(0, 0, 0, 0.04),
-                0 10px 30px rgba(0, 0, 0, 0.12);
-            animation: dock-rise 0.24s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Exit (close) and depart (open) animations share dock-fall: fade out
-           + drop slightly at the natural slot. `forwards` keeps the dock
-           invisible past the animation so the position swap underneath is
-           never seen. */
-        .socials-dock.dock-settling,
-        .socials-dock.dock-departing {
-            animation: dock-fall 0.18s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        }
-
-        @keyframes dock-fall {
-            from {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateY(0.5rem);
-                opacity: 0;
-            }
-        }
-
-        /* Re-entry: roll the dock back in at the natural slot. Starts from the
-           same translate/opacity that dock-fall ended on, so the position
-           change underneath is hidden. */
-        .socials-dock.dock-arriving {
-            animation: dock-arrive 0.24s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @keyframes dock-arrive {
-            from {
-                transform: translateY(0.5rem);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        :global(body.dock-lifted) .socials-dock .dock-inner {
-            flex-wrap: nowrap;
-            gap: 0.75rem;
-        }
-
-        /* Inside the floating dock, drop the inner email-pill's own chrome so it
-           reads as a single unified pill */
-        :global(body.dock-lifted) .socials-dock .email-pill {
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            padding: 0.25rem 0.5rem;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-        }
-
-        /* Keep page content from sliding under the floating dock */
-        :global(body.dock-lifted) {
-            padding-bottom: 5rem;
-        }
-
-        @keyframes dock-rise {
-            from {
-                transform: translateY(0.75rem);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        /* Mobile tweaks */
-        @media (max-width: 640px) {
-            :global(body.dock-lifted) .socials-dock {
-                left: 0.75rem;
-                right: 0.75rem;
-                bottom: 0.75rem;
-                margin-inline: 0;
-                width: auto;
-                max-width: calc(100vw - 1.5rem);
-            }
-            :global(body.dock-lifted) .socials-dock .dock-inner {
-                justify-content: center;
-            }
-        }
-
-        /* Dark mode dock */
-        :global(.dark.dark) :global(body.dock-lifted) .socials-dock,
-        :global(.dark) :global(body.dock-lifted) .socials-dock {
-            background: rgba(0, 0, 0, 0.78);
-            border-color: rgba(75, 85, 99, 0.7);
-            box-shadow:
-                0 1px 2px rgba(0, 0, 0, 0.2),
-                0 12px 32px rgba(0, 0, 0, 0.4);
-        }
-
-        :global(.dark) .email-pill {
-            background: rgba(0, 0, 0, 0.8) !important;
-            border-color: rgb(75, 85, 99);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            :global(body.dock-lifted) .socials-dock {
-                animation: none;
-            }
-            .socials-dock {
-                transition: none;
-            }
-        }
-    </style>
-</Layout>
+    let unmount: (() => void) | null = null;
+    let seen = false;
+    function start() {
+        const sheet = document.getElementById('sheet');
+        if (!sheet || unmount) return;
+        unmount = mount(sheet, seen);
+        seen = true;
+    }
+    function stop() {
+        if (unmount) unmount();
+        unmount = null;
+    }
+    document.addEventListener('astro:page-load', start);
+    document.addEventListener('astro:before-swap', stop);
+    start();
+</script>

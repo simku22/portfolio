@@ -1,0 +1,359 @@
+/* The home page: one drawing sheet (index centred on top, name left, live 3D model of the 1962 fairgrounds right), then a CV set like a paper.
+   Plain CSS, and the only stylesheet on this page: Tailwind is not loaded here. */
+html,
+body {
+    margin: 0;
+}
+:root {
+    /* One dark sheet, coloured from 1962 material: the ground is the cover of the official souvenir program; the white is the Needle's
+     Astronaut White as period colour slides show it; periwinkle and cyan are the program's own. */
+    color-scheme: dark;
+    --paper: #262a32;
+    --ink: #f2ece6;
+    --muted: #adaaa9;
+    --line-soft: #636d8b;
+    --rule: #454c5e;
+    --hover: #ffffff;
+    --link: #828183; /* link underlines are a neutral grey of the white, no blue */
+    /* the model: one plaster white for tower and grounds, a pale sky, a low sun */
+    --l-mid: #cdc9c6;
+    --l-soft: #969595; /* model lines are neutral greys of the white */
+    --f-bldg: #f2ece6;
+    --f-beam: #d5d1cd;
+    --f-train: #fbf8f4;
+    --f-glass: #47494f;
+    --band-a: #058ab7;
+    --band-b: #8c9ac6;
+    --sky: #fbf7f2;
+    --gnd: #a3acc8;
+    --hemi-i: 0.72;
+    --sun-i: 0.38;
+    --shadow: #0b0d0f;
+    --shadow-a: 0.55;
+    --serif: 'STIX Two Text', 'STIXGeneral', 'Cambria', 'Times New Roman', serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+a {
+    color: inherit;
+    text-decoration-color: var(--link);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+}
+a:hover {
+    color: var(--hover);
+    text-decoration-color: currentColor;
+}
+:focus-visible {
+    outline: 1.5px solid var(--hover);
+    outline-offset: 3px;
+}
+button {
+    font: inherit;
+    color: inherit;
+}
+
+/* ---------- The sheet ---------- */
+.sheet {
+    position: relative;
+    height: clamp(340px, 96vh, 940px);
+    height: clamp(340px, 96svh, 940px);
+    overflow: hidden;
+} /* svh: a phone's address bar sliding away must not resize the model */
+.sheet canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: grab;
+    opacity: 0;
+}
+.sheet canvas.on {
+    opacity: 1;
+    transition: opacity 0.6s;
+} /* the model fades in once its first frame is drawn */
+.sheet canvas.hit {
+    cursor: pointer;
+} /* over the tower or a building: a click rebuilds it */
+.sheet canvas:active {
+    cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+    .sheet canvas.on {
+        transition: none;
+    }
+}
+.sheet::after {
+    /* sheet border */
+    content: '';
+    position: absolute;
+    inset: 10px max(10px, env(safe-area-inset-right, 0px)) 10px
+        max(10px, env(safe-area-inset-left, 0px));
+    border: 1px solid var(--line-soft);
+    pointer-events: none;
+}
+.fallback {
+    position: absolute;
+    right: 12%;
+    bottom: 8%;
+    height: 80%;
+    width: auto;
+}
+.fallback[hidden],
+.sheet canvas[hidden] {
+    display: none;
+}
+.fallback * {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+
+.index {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 2rem;
+    margin: 0;
+    padding: 2.1rem max(24px, env(safe-area-inset-right, 0px)) 0
+        max(24px, env(safe-area-inset-left, 0px));
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    pointer-events: none;
+}
+.index a {
+    pointer-events: auto;
+    text-decoration: none;
+    border-bottom: 1px solid var(--link);
+    padding-bottom: 2px;
+}
+.index a:hover {
+    border-color: currentColor;
+}
+.masthead {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    padding-block: clamp(4.6rem, 20vh, 11rem) 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px), 6vw);
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    max-width: min(100%, 38rem);
+}
+h1 {
+    font-weight: 400;
+    font-size: clamp(2.3rem, 5.4vw, 4.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+    margin: 0;
+}
+.abstract {
+    margin: 1rem 0 0;
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+/* the one label on the sheet: it opens the fair's timeline */
+.about {
+    position: absolute;
+    right: max(26px, env(safe-area-inset-right, 0px));
+    bottom: 24px;
+    font: 400 0.6875rem/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--link);
+    padding-bottom: 3px;
+}
+.about:hover {
+    color: var(--ink);
+    border-color: currentColor;
+}
+
+/* ---------- The paper ---------- */
+.paper,
+.foot {
+    padding-left: max(16px, env(safe-area-inset-left, 0px), 6vw);
+    padding-right: max(16px, env(safe-area-inset-right, 0px), 6vw);
+}
+.paper {
+    padding-block: 3.5rem 1rem;
+}
+.paper > section {
+    max-width: 52rem;
+    margin: 0 auto 3.5rem;
+    scroll-margin-top: 1.5rem;
+}
+h2 {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0 0 1.4rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--ink);
+}
+.rows {
+    display: grid;
+    gap: 1.7rem;
+}
+.row {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.2rem 1.6rem;
+    align-items: baseline;
+}
+.row > * {
+    min-width: 0;
+}
+.row .when {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+.row h3 {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+}
+.row .where {
+    margin: 0.1rem 0 0;
+    font-style: italic;
+    color: var(--muted);
+}
+.row p {
+    margin: 0.5rem 0 0;
+}
+.row .refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    margin-top: 0.5rem;
+}
+.row > div {
+    position: relative;
+}
+.row h3 {
+    padding-right: 2.4rem;
+}
+/* more detail opens from an atomic-age starburst at the end of the title line; open, it is a single flat ray. No motion. */
+.row summary {
+    list-style: none;
+    position: absolute;
+    top: -0.25rem;
+    right: 0;
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--muted);
+}
+.row summary::-webkit-details-marker {
+    display: none;
+}
+.row summary:hover {
+    color: var(--ink);
+}
+.tick {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: currentColor;
+    overflow: visible;
+}
+.tick .flat,
+.row details[open] > summary .tick .burst {
+    display: none;
+}
+.row details[open] > summary .tick .flat {
+    display: inline;
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.row ul {
+    margin: 0.7rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 1.0313rem;
+    line-height: 1.5;
+}
+.row li::marker {
+    color: var(--link);
+}
+
+.foot {
+    padding-block: 0 3rem;
+}
+.foot-inner {
+    max-width: 52rem;
+    margin: 0 auto;
+    border-top: 1px solid var(--ink);
+    padding-top: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 2rem;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+}
+.foot .mail {
+    user-select: all;
+}
+
+@media (max-width: 700px) {
+    .index {
+        display: block;
+        text-align: center;
+        text-wrap: balance;
+        line-height: 2.2;
+        padding-top: 1.5rem;
+    } /* when the index must wrap, it wraps into even lines */
+    .index li {
+        display: inline-block;
+        margin: 0 0.55rem;
+    }
+    .masthead {
+        padding-block: 6.6rem 0;
+    }
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .row .when {
+        text-align: left;
+    }
+}

@@ -19,3 +19,6 @@ dist/
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+
+# Generated static page (the fair timeline) and its images
+public/seattle-1962/
